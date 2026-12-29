@@ -1898,11 +1898,12 @@ def test_gif_rejects_nonfinite_timing(offline_client, opts, message):
         offline_client.gif(tensor=frames, opts=opts)
 
 
-def test_gif_duration_takes_precedence_over_fps(capture_send):
+@pytest.mark.parametrize("fps", [100, np.nan])
+def test_gif_duration_takes_precedence_over_fps(capture_send, fps):
     frames = np.array([[[[0]]], [[[255]]]], dtype=np.uint8)
 
     sent = capture_send(
-        lambda v: v.gif(tensor=frames, opts={"duration": 80, "fps": 100})
+        lambda v: v.gif(tensor=frames, opts={"duration": 80, "fps": fps})
     )
 
     with _decode_gif_payload(sent) as im:

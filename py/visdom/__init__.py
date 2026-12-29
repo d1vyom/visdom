@@ -4227,6 +4227,9 @@ class Visdom(object):
         """
         opts = {} if opts is None else dict(opts)
         _title2str(opts)
+        # An explicit frame duration makes FPS irrelevant for tensor encoding.
+        if tensor is not None and opts.get("duration") is not None:
+            opts.pop("fps", None)
         _assert_opts(opts)
         assert (
             tensor is not None or giffile is not None
