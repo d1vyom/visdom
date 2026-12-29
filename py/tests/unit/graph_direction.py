@@ -101,3 +101,25 @@ def test_undirected_duplicate_edges_keep_unique_label_order(capture_send, opts):
         (frozenset((0, 3)), "second"),
         (frozenset((0, 2)), "third"),
     ]
+
+
+@pytest.mark.parametrize(
+    "directed, expected",
+    [
+        (False, [(0, 1, "first"), (1, 2, "last")]),
+        (True, [(0, 1, "first"), (1, 0, "reverse"), (1, 2, "last")]),
+    ],
+)
+def test_duplicate_input_edges_use_first_input_label(capture_send, directed, expected):
+    sent = capture_send(
+        lambda client: client.graph(
+            iter([(0, 1), (1, 0), (0, 1), (1, 2)]),
+            edgeLabels=["first", "reverse", "duplicate", "last"],
+            opts={"directed": directed},
+        )
+    )
+
+    edges = sent["payload"]["data"][0]["content"]["edges"]
+    assert [
+        (edge["source"], edge["target"], edge["label"]) for edge in edges
+    ] == expected

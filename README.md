@@ -1627,7 +1627,7 @@ This is the image of the output:
 This function draws a graph, in which the nodes and edges are taken from a 2-D matrix of size [,2] where each row contains a source and destination node value. The numeric value used to define nodes should be strictly between (0 to n-1), where n is the number of nodes.
 
 There are two optional arguments :
-- `edgeLabels` : list of custom edge labels. If not provided each edge gets a label, "source-destination", eg "1-2", size should be equal to size of input "edges". Optional.
+- `edgeLabels` : optional labels in input edge order or unique link order. When duplicate input edges are combined, the first edge's label wins. The default label is "source-destination".
 - `nodeLabels` : list of custom node labels. If not provided each node gets a label same as the numeric value defined in the "edges". size should be equal to number of nodes present. Optional.
 
 The following opts are supported:

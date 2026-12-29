@@ -6739,7 +6739,8 @@ class Visdom(object):
             edges : list, required
                 A list of graph edges in one of the following formats (source, destination)
             edgeLabels : list, optional
-                list of custom edge-labels. length should be equal to that of "edges"
+                Custom labels in input edge order or unique link order. If
+                input edges are deduplicated, the first edge's label wins.
             nodeLabels : list, optional
                 list of custom node-labels. length should be equal to number of nodes and sequence must be in ascending order.
             opts : dict, optional
@@ -6757,22 +6758,24 @@ class Visdom(object):
             raise RuntimeError("networkx must be installed to plot Graph figures")
 
         input_edges = list(edges)
-        G = nx.DiGraph() if opts.get("directed", False) else nx.Graph()
+        directed = opts.get("directed", False)
+        G = nx.DiGraph() if directed else nx.Graph()
         G.add_edges_from(input_edges)
         node_data = list(G.nodes())
-        link_data = list(G.edges())
-        if opts.get("directed", False):
-            link_data = list(dict.fromkeys(tuple(edge[:2]) for edge in input_edges))
-        else:
-            link_data = []
-            seen = set()
-            for edge in input_edges:
-                key = frozenset(edge[:2])
-                if key not in seen:
-                    seen.add(key)
-                    link_data.append(tuple(edge[:2]))
+        first_edge_indices = {}
+        for index, edge in enumerate(input_edges):
+            endpoints = tuple(edge[:2])
+            key = endpoints if directed else frozenset(endpoints)
+            first_edge_indices.setdefault(key, index)
+        link_data = [
+            tuple(input_edges[index][:2]) for index in first_edge_indices.values()
+        ]
         node_data.sort()
         if edgeLabels is not None:
+            if len(edgeLabels) == len(input_edges):
+                edgeLabels = [
+                    edgeLabels[index] for index in first_edge_indices.values()
+                ]
             assert len(edgeLabels) == len(
                 link_data
             ), "shape of edgeLabels does not match with the shape of links provided {len1} != {len2}".format(
