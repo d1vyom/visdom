@@ -1124,7 +1124,7 @@ This function displays an animated GIF. It takes as input the filename or `pathl
 
 The following `opts` are supported:
 
-- `opts.fps`: frames per second when encoding a tensor (`number` > 0; default = `10`)
+- `opts.fps`: finite, positive frames per second when encoding a tensor (default = `10`)
 - `opts.duration`: per-frame duration in milliseconds, overriding `fps` when encoding a tensor (`integer` > 0)
 - `opts.loop`: number of loops when encoding a tensor (`integer` >= 0, `0` loops forever; `boolean` also accepted; default = `0`)
 - `opts.normalize`: min-max scale float tensor to `[0, 255]` (`boolean`; default = `False`)

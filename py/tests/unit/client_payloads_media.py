@@ -1882,6 +1882,33 @@ def test_gif_rejects_malformed_input(offline_client, kwargs, message):
         offline_client.gif(**kwargs)
 
 
+@pytest.mark.parametrize(
+    "opts, message",
+    [
+        ({"fps": np.inf}, "fps should be positive and finite"),
+        ({"fps": 1e-320}, "fps produces a non-finite frame duration"),
+        ({"duration": np.inf}, "duration should be positive and finite"),
+        ({"duration": np.nan}, "duration should be positive and finite"),
+    ],
+)
+def test_gif_rejects_nonfinite_timing(offline_client, opts, message):
+    frames = np.array([[[[0]]], [[[255]]]], dtype=np.uint8)
+
+    with pytest.raises(AssertionError, match=message):
+        offline_client.gif(tensor=frames, opts=opts)
+
+
+def test_gif_duration_takes_precedence_over_fps(capture_send):
+    frames = np.array([[[[0]]], [[[255]]]], dtype=np.uint8)
+
+    sent = capture_send(
+        lambda v: v.gif(tensor=frames, opts={"duration": 80, "fps": 100})
+    )
+
+    with _decode_gif_payload(sent) as im:
+        assert im.info["duration"] == 80
+
+
 def test_gif_rejects_invalid_or_non_gif_file(offline_client, tmp_path):
     bad_file = tmp_path / "corrupt.gif"
     bad_file.write_bytes(b"not a gif at all")

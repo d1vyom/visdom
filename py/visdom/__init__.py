@@ -4218,7 +4218,7 @@ class Visdom(object):
 
         The following `opts` are supported:
 
-        - `opts.fps`: frames per second when encoding a tensor (`number` > 0; default = `10`)
+        - `opts.fps`: finite, positive frames per second when encoding a tensor (default = `10`)
         - `opts.duration`: per-frame duration in milliseconds, overriding `fps` when encoding a tensor (`integer` > 0)
         - `opts.loop`: number of loops when encoding a tensor (`integer` >= 0, `0` loops forever; `boolean` also accepted; default = `0`)
         - `opts.normalize`: min-max scale float tensor to [0, 255] (`boolean`; default = `False`)
@@ -4283,11 +4283,18 @@ class Visdom(object):
 
             if "duration" in opts and opts["duration"] is not None:
                 duration_ms = float(opts["duration"])
-                assert duration_ms > 0, "duration should be positive"
+                assert (
+                    _is_finite_real(duration_ms) and duration_ms > 0
+                ), "duration should be positive and finite"
             else:
                 fps = opts.get("fps", 10)
-                assert fps > 0, "fps should be positive"
+                assert (
+                    _is_finite_real(fps) and fps > 0
+                ), "fps should be positive and finite"
                 duration_ms = 1000.0 / fps
+                assert math.isfinite(
+                    duration_ms
+                ), "fps produces a non-finite frame duration"
             duration = max(20, int(round(duration_ms / 10.0)) * 10)
 
             loop_opt = opts.get("loop", 0)
